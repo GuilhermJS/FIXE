@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>FIXE – Objeto de Aprendizagem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.png">
+  <link rel="apple-touch-icon" href="icone.png">
+
+  <!-- Biblioteca leve para gerar QRCode -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="side-logo">
+        <div class="logo-circle">F</div>
+        <div>
+          <span>FIXE</span>
+          <small>Revisão guiada</small>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="menu-item ativo" data-tela="tela-inicio">
+          <span>🏠 Início</span>
+        </button>
+        <button class="menu-item" data-tela="tela-aluno">
+          <span>🎓 Aluno</span>
+        </button>
+        <button class="menu-item" data-tela="tela-professor">
+          <span>🧑‍🏫 Professor</span>
+        </button>
+        <button class="menu-item" data-tela="tela-resultados">
+          <span>📊 Resultados</span>
+        </button>
+        <button class="menu-item" data-tela="tela-ajuda">
+          <span>❓ Ajuda</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <b>FIXE v1.0</b><br>
+        Guilherme Julian Scherer
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="breadcrumbs" id="breadcrumb">Início</div>
+        <div class="top-actions">
+          <button class="btn ghost" id="btn-tela-principal">Tela principal</button>
+          <button class="btn ghost" id="btn-contraste" aria-pressed="false">Contraste</button>
+       <!--   <button class="btn ghost" id="btn-alterar-tema">Tema</button> -->
+        </div>
+      </header>
+
+      <!-- TELAS -->
+
+      <!-- INÍCIO -->
+      <section id="tela-inicio" class="screen ativo">
+        <div class="hero">
+          <div class="hero-text card">
+            <h1>FIXE</h1>
+            <p>
+              Objeto de Aprendizagem para revisão guiada: o professor cria o jogo
+              de perguntas e o FIXE cuida do fluxo, feedback e resultados.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn primary" data-tela="tela-professor">Começar como professor 🧑‍🏫</button>
+              <button class="btn ghost" data-tela="tela-aluno">Entrar como aluno 🎓</button>
+            </div>
+
+            <p class="hero-note">
+              Ideal para revisões rápidas após a explicação de um conteúdo, em qualquer disciplina.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALUNO -->
+      <section id="tela-aluno" class="screen">
+        <div class="card">
+          <h2>Entrar como aluno 🎓</h2>
+          <p class="hero-note">
+            Digite o código do jogo fornecido pelo professor e o seu nome.
+          </p>
+
+          <div class="grid-2 mt">
+            <div class="field">
+              <label for="aluno-codigo">Código do jogo <span class="required-mark">*</span></label>
+              <input type="text" id="aluno-codigo" placeholder="Ex.: B23HK" maxlength="10" required>
+              <small class="hint">O código diferencia letras maiúsculas e minúsculas.</small>
+            </div>
+            <div class="field">
+              <label for="aluno-nome">Seu nome <span class="required-mark">*</span></label>
+              <input type="text" id="aluno-nome" placeholder="Como deseja aparecer nos resultados" required>
+            </div>
+          </div>
+
+          <div class="notice" id="aluno-aviso"></div>
+
+          <div class="actions">
+            <button class="btn primary" id="btn-aluno-iniciar">Iniciar jogo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="tela-quiz" class="screen">
+        <div class="card">
+
+          <!-- Cabeçalho do quiz -->
+          <div class="quiz-head">
+            <div class="quiz-head-info">
+              <h2 id="quiz-titulo">Jogo</h2>
+              <div class="fixacao">
+                <span id="quiz-fixacao"></span>
+              </div>
+              <div class="hero-note" id="quiz-meta-aluno"></div>
+            </div>
+
+            <div class="quiz-meta">
+              <!-- badge opcional para índice da questão -->
+              <span class="badge" id="quiz-indice"></span>
+              <span class="badge" id="quiz-peso"></span>
+              <div class="quiz-timer">
+                <div class="timer-icon">⏱</div>
+                <div class="timer-details">
+                  <span class="timer-label">Tempo restante</span>
+                  <span class="timer-value" id="quiz-tempo"></span>
+                  <span class="timer-sub" id="quiz-tempo-questao"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aviso de modo laboratorio -->
+          <div id="quiz-modo-lab" class="alert-lab" role="status" aria-live="polite"></div>
+
+          <!-- Progresso -->
+          <div class="progressbar mt">
+            <div id="quiz-barra"></div>
+          </div>
+          <div class="pips" id="quiz-pips"></div>
+
+          <!-- Enunciado + área da questão -->
+          <div class="qbox">
+            <h3 id="quiz-enunciado"></h3>
+            <div id="quiz-area"></div>
+          </div>
+
+          <!-- Ações (dicas + navegação) -->
+          <div class="q-actions">
+            <div class="q-dicas">
+              <button class="btn ghost" id="btn-dica1" disabled>Dica 1</button>
+              <button class="btn ghost" id="btn-dica2" disabled>Dica 2</button>
+            </div>
+            <div class="q-btns">
+              <button class="btn ghost" id="btn-voltar-questao">Anterior</button>
+              <button class="btn primary" id="btn-verificar">Verificar</button>
+            </div>
+          </div>
+
+          <!-- Feedback -->
+          <div class="feedback" id="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <!-- RESULTADO FINAL -->
+      <section id="tela-resultado" class="screen">
+        <div class="card">
+          <h2>Resultado final</h2>
+          <p class="hero-note">
+            Veja seu desempenho neste jogo. Você pode revisar cada questão.
+          </p>
+
+          <div class="grid-4 mt">
+            <div class="kpi">
+              <div class="kpi-num" id="res-acertos">0</div>
+              <div class="kpi-text">acertos</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="res-total">0</div>
+              <div class="kpi-text">questões</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="res-tempo">00:00</div>
+              <div class="kpi-text">tempo total</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="res-pontos">0</div>
+              <div class="kpi-text">pontos</div>
+            </div>
+          </div>
+
+          <p class="hero-note" id="res-msg"></p>
+
+          <p class="hero-note" id="res-reforco-msg"></p>
+
+          <div class="actions">
+            <button class="btn primary" id="btn-reforco">Modo reforço (refazer erradas)</button>
+            <button class="btn primary" id="btn-ir-revisao">Revisar questões</button>
+            <button class="btn ghost" data-tela="tela-inicio">Voltar ao início</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVISÃO -->
+      <section id="tela-revisao" class="screen">
+        <div class="card">
+          <h2>Revisão das questões</h2>
+          <p class="hero-note">
+            Cada questão mostra sua resposta, o gabarito e a justificativa do professor.
+          </p>
+
+          <div id="revisao-lista" class="rv-lista mt"></div>
+
+          <div class="actions">
+            <button class="btn ghost" data-tela="tela-inicio">Voltar ao início</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFESSOR -->
+      <section id="tela-professor" class="screen">
+        <div class="card">
+          <h2>Criador de jogos do professor</h2>
+          <p class="hero-note">
+            Preencha as etapas na ordem.
+          </p>
+
+          <div class="stepper mt">
+            <div class="step ativo" data-passo="1">1. Metadados</div>
+            <div class="step" data-passo="2">2. Questões</div>
+            <div class="step" data-passo="3">3. Revisão e publicação</div>
+          </div>
+
+          <!-- PASSO 1 -->
+          <div class="step-pane ativo" id="passo-1">
+            <div class="grid-2">
+              <div class="field">
+                <label for="jogo-titulo" class="label-tip">Título do jogo <span class="required-mark">*</span> <span class="tip" data-tip="Use um título fácil para o aluno reconhecer.">?</span></label>
+                <input type="text" id="jogo-titulo" placeholder="Ex.: Revisão - Pensamento Computacional" required>
+                
+              </div>
+              <div class="field">
+                <label for="jogo-link" class="label-tip">Link de fixação <span class="tip" data-tip="Vídeo, texto ou material complementar.">?</span></label>
+                <input type="url" id="jogo-link" placeholder="Cole um link de referência">
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="jogo-expira" class="label-tip">Expiração do jogo <span class="tip" data-tip="Após esse período, o jogo deixa de aparecer para novos alunos.">?</span></label>
+                <select id="jogo-expira">
+                  <option value="0">Sem expiração</option>
+                  <option value="1">24 horas</option>
+                  <option value="7">7 dias</option>
+                  <option value="30">30 dias</option>
+                </select>
+                
+              </div>
+              <div class="field">
+                <label for="jogo-tempo-total" class="label-tip">Tempo total (minutos) <span class="tip" data-tip="Se deixar vazio, o jogo não terá limite de tempo.">?</span></label>
+                <input type="number" id="jogo-tempo-total" min="0" placeholder="Ex.: 20">
+                
+              </div>
+              <div class="field">
+                <label for="jogo-tag-bncc" class="label-tip">Tags BNCC / competências <span class="tip" data-tip="Separe com ponto e vírgulas. Ex.: EF06MA06; EF06CI04">?</span></label>
+                <input type="text" id="jogo-tag-bncc" placeholder="Ex.: EF06MA06; EF06CI04">
+              </div>
+            </div>
+
+            <!-- Modo laboratorio definido pelo professor -->
+            <div class="field">
+              <label class="checkbox-label label-tip"><input type="checkbox" id="jogo-modo-lab"> Ativar modo laboratório <span class="tip" data-tip="Bloqueia o botão Anterior e voltar para questões já respondidas.">?</span></label>
+              
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" id="btn-ir-passo-2">Ir para criação de questões</button>
+            </div>
+          </div>
+
+          <!-- PASSO 2 -->
+          <div class="step-pane" id="passo-2">
+            <div class="actions">
+              <button class="btn ghost" id="btn-voltar-passo-1">← Voltar para metadados</button>
+            </div>
+
+            <div class="grid-2 mt">
+              <div>
+                <div class="field">
+                  <label for="q-tipo">Tipo de questão <span class="required-mark">*</span></label>
+                  <select id="q-tipo">
+                    <option value="single">Múltipla escolha (uma correta)</option>
+                    <option value="multi">Múltipla escolha (várias corretas)</option>
+                    <option value="vf">Verdadeiro ou Falso</option>
+                    <option value="ordem">Ordenar passos</option>
+                    <option value="associacao">Associação</option>
+                    <option value="lacunas">Completar lacunas</option>
+                    <option value="numerica">Numérica com tolerância</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="label-tip">Enunciado <span class="required-mark">*</span> <span class="tip" data-tip="Texto da pergunta que o aluno lerá.">?</span></label>
+                  <div class="toolbar mini">
+                    <button type="button" data-cmd="bold" data-target="q-enunciado">Negrito</button>
+                    <button type="button" data-cmd="italic" data-target="q-enunciado">Itálico</button>
+                    <button type="button" data-cmd="underline" data-target="q-enunciado">Sublinhar</button>
+                  </div>
+                  <div class="ed" id="q-enunciado" contenteditable="true"
+                       data-placeholder="Digite aqui o texto da questão."></div>
+                </div>
+
+                <div class="field">
+                  <label for="q-justificativa" class="label-tip">Justificativa / explicação <span class="tip" data-tip="Explique o motivo da resposta correta, em linguagem simples.">?</span></label>
+                  <div class="toolbar mini">
+                    <button type="button" data-cmd="bold" data-target="q-justificativa">Negrito</button>
+                    <button type="button" data-cmd="italic" data-target="q-justificativa">Itálico</button>
+                    <button type="button" data-cmd="underline" data-target="q-justificativa">Sublinhar</button>
+                  </div>
+                  <div class="ed" id="q-justificativa" contenteditable="true"
+                    data-placeholder="Digite aqui a justificativa."></div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="q-dica1" class="label-tip">Dica 1 <span class="tip" data-tip="Pequena pista sem entregar a resposta.">?</span></label>
+                    <div class="toolbar mini">
+                      <button type="button" data-cmd="bold" data-target="q-dica1">Negrito</button>
+                      <button type="button" data-cmd="italic" data-target="q-dica1">Itálico</button>
+                      <button type="button" data-cmd="underline" data-target="q-dica1">Sublinhar</button>
+                    </div>
+                    <div class="ed" id="q-dica1" contenteditable="true"
+                      data-placeholder="Digite aqui..."></div>
+                  </div>
+                  <div class="field">
+                    <label for="q-dica2" class="label-tip">Dica 2 <span class="tip" data-tip="Use somente se o aluno continuar travado.">?</span></label>
+                    <div class="toolbar mini">
+                      <button type="button" data-cmd="bold" data-target="q-dica2">Negrito</button>
+                      <button type="button" data-cmd="italic" data-target="q-dica2">Itálico</button>
+                      <button type="button" data-cmd="underline" data-target="q-dica2">Sublinhar</button>
+                    </div>
+                    <div class="ed" id="q-dica2" contenteditable="true"
+                      data-placeholder="Digite aqui..."></div>
+                  </div>
+                </div>
+
+                
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="q-peso" class="label-tip">Peso da questão (nota) <span class="tip" data-tip="Define quanto vale esta questão no total de pontos. Padrão: 1.">?</span></label>
+                    <input type="number" id="q-peso" min="0" step="0.1" value="1" placeholder="Ex.: 2">
+                    
+                  </div>
+                  <div class="field">
+                    <label for="q-tempo" class="label-tip">Tempo da questão (segundos) <span class="tip" data-tip="Ativa contagem regressiva individual além do tempo geral. Preencha apenas se quiser limite por questão.">?</span></label>
+                    <input type="number" id="q-tempo" min="0" step="5" placeholder="Ex.: 60">
+                    
+                  </div>
+                </div>
+              </div>
+
+              <!-- ÁREA DEPENDENTE DO TIPO -->
+              <div id="area-tipo">
+
+                <!-- SINGLE/MULTI -->
+                <div class="tipo-bloco" data-tipo="single" data-tipo-alt="multi">
+                  <h3>Alternativas <span class="required-mark">*</span></h3>
+                  <p class="hint">
+                    Preencha as alternativas. Marque a correta (para múltipla escolha, marque mais de uma).
+                  </p>
+                  <div id="lista-alternativas"></div>
+                  <button class="btn ghost" id="btn-add-alternativa">Adicionar alternativa</button>
+                </div>
+
+                <!-- VERDADEIRO/FALSO -->
+                <div class="tipo-bloco" data-tipo="vf">
+                  <h3>Resposta correta</h3>
+                  <div class="field">
+                    <label>
+                      <input type="radio" name="vf-correta" value="V" checked>
+                      Verdadeiro
+                    </label>
+                    <label>
+                      <input type="radio" name="vf-correta" value="F">
+                      Falso
+                    </label>
+                  </div>
+                </div>
+
+                <!-- ORDEM -->
+                <div class="tipo-bloco" data-tipo="ordem">
+                  <h3>Passos na ordem correta <span class="required-mark">*</span></h3>
+                  <p class="hint">Digite os passos na ordem certa. O FIXE embaralha para o aluno.</p>
+                  <div id="lista-passos"></div>
+                  <button class="btn ghost" id="btn-add-passo">Adicionar passo</button>
+                </div>
+
+                <!-- ASSOCIAÇÃO -->
+                <div class="tipo-bloco" data-tipo="associacao">
+                  <h3>Pares para associação <span class="required-mark">*</span></h3>
+                  <p class="hint">Cada linha é um par A = B. O FIXE embaralha a coluna B.</p>
+                  <div id="lista-pares"></div>
+                  <button class="btn ghost" id="btn-add-par">Adicionar par</button>
+                </div>
+
+                <!-- LACUNAS -->
+                <div class="tipo-bloco" data-tipo="lacunas">
+                  <h3>Texto com lacunas <span class="required-mark">*</span></h3>
+                  <p class="hint">
+                    Use o formato [[resposta]] no meio do texto para marcar cada lacuna.
+                    Ex.: A capital do Brasil é [[Brasília]].
+                  </p>
+                  <div class="field">
+                    <textarea id="q-texto-lacunas" rows="4"
+                      placeholder="Digite aqui o texto com [[lacunas]]"></textarea>
+                  </div>
+                </div>
+
+                <!-- NUMÉRICA -->
+                <div class="tipo-bloco" data-tipo="numerica">
+                  <h3>Resposta numérica</h3>
+                  <div class="grid-2">
+                    <div class="field">
+                      <label for="q-valor-numerico">Valor correto <span class="required-mark">*</span></label>
+                      <input type="number" id="q-valor-numerico" step="any">
+                    </div>
+                    <div class="field">
+                      <label for="q-tolerancia">Tolerância</label>
+                      <input type="number" id="q-tolerancia" step="any" placeholder="Ex.: 0.1">
+                      <small class="hint">
+                        O aluno acerta se a resposta ficar dentro do intervalo valor ± tolerância.
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="notice" id="q-aviso"></div>
+
+            <div class="actions">
+              <button class="btn primary" id="btn-salvar-questao">Salvar questão</button>
+            </div>
+
+            <h3 class="mt">Questões deste jogo</h3>
+            <div id="lista-questoes" class="mk-lista"></div>
+
+            <div class="actions">
+              <button class="btn ghost" id="btn-ir-passo-3">
+                Continuar para revisão e publicação
+              </button>
+            </div>
+          </div>
+
+          <!-- PASSO 3 -->
+          <div class="step-pane" id="passo-3">
+            <h3>Revisar e publicar</h3>
+            <p class="hero-note">
+              Confira o resumo do jogo. Depois clique em “Publicar jogo” para gerar um código e QRCode.
+            </p>
+
+            <div id="resumo-jogo" class="mt"></div>
+
+            <div class="actions">
+              <button class="btn ghost" id="btn-voltar-passo-2">← Voltar para questões</button>
+              <button class="btn primary" id="btn-publicar-jogo">Publicar jogo</button>
+            </div>
+
+            <div id="area-publicacao" class="mt" style="display:none;">
+              <div class="grid-2">
+                <div class="card">
+                  <h3>Código do jogo</h3>
+                  <p id="pub-codigo" class="kpi-num"></p>
+                  <p class="hero-note">
+                    Compartilhe esse código com os alunos. Ele é sensível a maiúsculas e minúsculas.
+                  </p>
+                  <div class="actions">
+                    <button class="btn ghost" id="btn-copiar-codigo">Copiar código</button>
+                    <button class="btn ghost" id="btn-exportar-json">Exportar JSON do jogo</button>
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>QRCode do jogo</h3>
+                  <canvas id="qrcode-canvas" width="220" height="220"></canvas>
+                  <p class="hero-note">
+                    Os alunos podem escanear esse QRCode para abrir o FIXE com o código preenchido.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section id="tela-resultados" class="screen">
+        <div class="card">
+          <h2>Resultados por código de jogo</h2>
+
+          <div class="field mt">
+            <label for="res-codigo">Código do jogo <span class="required-mark">*</span></label>
+            <input type="text" id="res-codigo" placeholder="Ex.: B23HK" required>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" id="btn-carregar-resultados">Carregar</button>
+          </div>
+
+          <div id="resumo-resultados" class="mt hero-note"></div>
+
+          <div class="res-filtros" id="painel-filtros" style="display:none;">
+            <div class="field">
+              <label for="filtro-ordenar">Ordenar por</label>
+              <select id="filtro-ordenar">
+                <option value="data_desc">Data (mais recente)</option>
+                <option value="data_asc">Data (mais antiga)</option>
+                <option value="acerto_desc">% acerto (maior primeiro)</option>
+                <option value="acerto_asc">% acerto (menor primeiro)</option>
+                <option value="tempo_asc">Tempo (mais rapido)</option>
+                <option value="tempo_desc">Tempo (mais lento)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filtro-min-acerto">% acerto minimo</label>
+              <input type="number" id="filtro-min-acerto" min="0" max="100" step="1" placeholder="Ex.: 70">
+            </div>
+            <div class="field">
+              <label for="filtro-tempo-max">Tempo max (segundos)</label>
+              <input type="number" id="filtro-tempo-max" min="0" placeholder="Ex.: 300">
+            </div>
+            <div class="field">
+              <label>Periodo</label>
+              <div class="inline-datas">
+                <input type="date" id="filtro-data-inicio">
+                <input type="date" id="filtro-data-fim">
+              </div>
+            </div>
+            <div class="filtros-acoes">
+              <button class="btn ghost" id="btn-limpar-filtros">Limpar filtros</button>
+            </div>
+          </div>
+
+          <div class="mt" id="tabela-resultados-wrapper" style="display:none;">
+            <table class="table" id="tabela-resultados">
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Acertos</th>
+                  <th>Total</th>
+                  <th>%</th>
+                  <th>Tempo</th>
+                  <th>Data</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="actions" id="acoes-resultados" style="display:none;">
+            <button class="btn ghost" id="btn-exportar-csv">Exportar CSV</button>
+            <button class="btn ghost" id="btn-imprimir-resultados">Exportar PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modal detalhes de resultado -->
+      <div id="modal-resultado" class="modal" style="display:none;">
+        <div class="modal-conteudo">
+          <div class="modal-header">
+            <h3 id="modal-titulo">Detalhes do aluno</h3>
+            <button type="button" class="btn ghost" id="modal-fechar">Fechar</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- AJUDA -->
+      <section id="tela-ajuda" class="screen">
+        <div class="card">
+          <h2>Ajuda rápida</h2>
+          <p>
+            O FIXE foi pensado para ser usado após a explicação de um conteúdo.
+            O professor revisa com perguntas, o aluno responde e recebe feedback imediato.
+          </p>
+
+          <ul>
+            <li><b>Professor:</b> use a aba “Professor” para criar, revisar e publicar jogos.</li>
+            <li><b>Aluno:</b> use o código fornecido pelo professor na aba “Aluno”.</li>
+            <li><b>Resultados:</b> consulte as tentativas deste dispositivo pela aba “Resultados”.</li>
+          </ul>
+
+          <p>
+            Tudo é salvo em banco de dados e expira assim que o código do jogo deixar de existir.
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONSENTIMENTO -->
+  <div class="consent" id="barra-consentimento">
+    <div class="consent-text">
+      O FIXE registra apenas informações essenciais: nome informado, respostas, acertos e dados do jogo.
+    </div>
+    <button class="btn primary" id="btn-consentimento-ok">Entendi</button>
+  </div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

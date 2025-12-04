@@ -1,0 +1,40 @@
+{
+  "id": "fixe.app",
+  "name": "FIXE - Objeto de Aprendizagem",
+  "short_name": "FIXE",
+  "description": "Objeto de aprendizagem para revisao guiada, com criacao de jogos, feedback e resultados.",
+  "start_url": "./?pwa=1",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icone.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Professor",
+      "short_name": "Professor",
+      "url": "./?tela=tela-professor"
+    },
+    {
+      "name": "Resultados",
+      "short_name": "Resultados",
+      "url": "./?tela=tela-resultados"
+    }
+  ]
+}
